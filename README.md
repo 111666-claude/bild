@@ -44,6 +44,7 @@ Available Commands:
   effect      apply effects on images
   help        Help about any command
   histogram   histogram operations on images
+  hough       detect geometric primitives on edge images
   imgio       i/o operations on images
   noise       noise generators
   segment     segment an image using the specified method
@@ -318,6 +319,30 @@ The CLI selects the encoder from the output file extension (`.png`, `.jpg`/`.jpe
     result := segment.Threshold(img, 128)
 
 ![example](assets/img/threshold.jpg)
+
+
+## Hough
+    import "github.com/anthonynsimon/bild/hough"
+
+### Lines
+    // img is a grayscale edge image, for example the output of effect.Sobel
+    // optionally passed through segment.Threshold.
+    lines, err := hough.Lines(img, &hough.Options{
+        Threshold:         80,
+        ThetaStep:         math.Pi / 180,
+        RhoStep:           1.0,
+        AngleTolerance:    10 * math.Pi / 180,
+        DistanceTolerance: 2.0,
+    })
+    // Each hough.Line carries Theta/Rho in image coordinates, the clipped
+    // Start/End segment, the vote count and a normalized Confidence. Results
+    // are ordered by descending confidence with deterministic tie-breakers.
+    result := hough.Render(img, lines, color.RGBA{R: 255, A: 255})
+
+The CLI prints every detected line and writes the segments drawn over the
+input edge image:
+
+    bild hough lines --threshold 80 edges.png lines.png
 
 
 ## Transform

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- New `hough` package with `hough.Lines` straight line detection on grayscale edge images. It votes edge pixels into a rho/theta accumulator at configurable angular and distance resolution, applies geometric non-maximum suppression so a wide stroke or adjacent peak is reported only once, and returns ordered segments (`Start`/`End` in image coordinates) together with votes and a normalized confidence. Includes `hough.Render` for drawing the result and a `bild hough lines` CLI command.
+
 ## 0.17.0
 - Bump minimum supported Go version to 1.25
 - Bump golang.org/x/image from 0.41.0 to 0.44.0 by @nwest1 in https://github.com/anthonynsimon/bild/pull/114
