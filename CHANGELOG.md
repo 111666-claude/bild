@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add masked Poisson gradient blending via `blend.PoissonBlend` and the `bild blend poisson` CLI command. It preserves the source's local gradients inside a binary mask while anchoring the boundary to the target pixels, avoiding the color seam of alpha blending. Empty masks, edge-touching masks, partially out-of-bounds offsets and non-zero image bounds all produce deterministic results, and the target, source and mask inputs are not modified
 - Fix transparent pixels when resizing with the Box filter by @youdie006 in https://github.com/anthonynsimon/bild/pull/115
 - Bump golang.org/x/image from 0.44.0 to 0.45.0 to address CVE-2026-46603 in the VP8L decoder, reported in https://github.com/anthonynsimon/bild/pull/116
 

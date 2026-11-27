@@ -5,6 +5,7 @@ import (
 	"image"
 
 	"github.com/anthonynsimon/bild/blend"
+	"github.com/anthonynsimon/bild/imgio"
 	"github.com/spf13/cobra"
 )
 
@@ -90,6 +91,46 @@ func createBlend() *cobra.Command {
 	blendCmd.AddCommand(buildBlendModeCommand("screen"))
 	blendCmd.AddCommand(buildBlendModeCommand("softlight"))
 	blendCmd.AddCommand(buildBlendModeCommand("subtract"))
+	blendCmd.AddCommand(buildPoissonCommand())
 
 	return blendCmd
+}
+
+func buildPoissonCommand() *cobra.Command {
+	var dx, dy int
+
+	var cmd = &cobra.Command{
+		Use:     "poisson",
+		Args:    cobra.ExactArgs(4),
+		Example: "blend poisson --dx 120 --dy 80 target.png source.png mask.png output.png",
+		Short:   "seamlessly blend a masked source image into a target using Poisson gradient blending",
+		Long: "Poisson blends the source image into the target image at the given offset. " +
+			"The binary mask shares the source's coordinate system and selects the blended " +
+			"pixels: non-zero mask pixels are blended, every other pixel is copied verbatim " +
+			"from the target. Inside the mask the source's local gradients are preserved while " +
+			"the boundary is anchored to the target pixels, avoiding the color seam of alpha " +
+			"blending. The target, source and mask files are never modified.",
+		Run: func(cmd *cobra.Command, args []string) {
+			ftarget, fsource, fmask, fout := args[0], args[1], args[2], args[3]
+
+			target, err := imgio.Open(ftarget)
+			exitIfNotNil(err)
+
+			source, err := imgio.Open(fsource)
+			exitIfNotNil(err)
+
+			mask, err := imgio.Open(fmask)
+			exitIfNotNil(err)
+
+			result := blend.PoissonBlend(target, source, mask, dx, dy)
+
+			encoder := resolveEncoder(fout, imgio.PNGEncoder())
+			exitIfNotNil(imgio.Save(fout, result, encoder))
+		},
+	}
+
+	cmd.Flags().IntVar(&dx, "dx", 0, "horizontal offset of the source and mask on the target (positive moves right)")
+	cmd.Flags().IntVar(&dy, "dy", 0, "vertical offset of the source and mask on the target (positive moves down)")
+
+	return cmd
 }

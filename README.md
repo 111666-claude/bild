@@ -81,6 +81,11 @@ To convert an image to another format (the encoder is chosen from the output ext
 bild imgio encode input.png output.webp
 ```
 
+To seamlessly paste a masked source into a target using Poisson gradient blending:
+```
+bild blend poisson --dx 120 --dy 80 target.png source.png mask.png output.png
+```
+
 
 ## Install package
 
@@ -179,6 +184,31 @@ The CLI selects the encoder from the output file extension (`.png`, `.jpg`/`.jpe
 | ![](assets/img/opacity.jpg) | ![](assets/img/overlay.jpg) | ![](assets/img/screen.jpg) |
 | **Soft Light** | **Subtract** | |
 | ![](assets/img/softlight.jpg) | ![](assets/img/subtract.jpg) | |
+
+
+### Poisson Blend
+Seamlessly paste a masked source image into a target. The source's local
+gradients are kept inside the binary mask while the boundary is anchored to
+the target pixels, so the source's original background does not leave a color
+seam the way plain alpha blending does. The mask shares the source's
+coordinate system and is placed on the target at `(dx, dy)`; non-zero mask
+pixels are blended and every other pixel is copied verbatim from the target.
+The inputs are not modified and the result has the target's bounds.
+
+    import "github.com/anthonynsimon/bild/blend"
+
+    result := blend.PoissonBlend(target, source, mask, dx, dy)
+
+Empty masks, masks touching the image edge and offsets placing parts of the
+mask outside the target are all handled: mask pixels landing outside the
+target are ignored and the remaining region is solved against the target
+boundary. The RGB channels are solved independently and alpha is taken from
+the target.
+
+From the CLI:
+```
+bild blend poisson --dx 120 --dy 80 target.png source.png mask.png output.png
+```
 
 
 ## Blur
