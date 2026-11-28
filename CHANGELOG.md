@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New feature effect.RichardsonLucy: deconvolution with a known point spread function, with CLI support (`bild effect deconvolve`)
 - Fix transparent pixels when resizing with the Box filter by @youdie006 in https://github.com/anthonynsimon/bild/pull/115
 
 ## 0.17.0

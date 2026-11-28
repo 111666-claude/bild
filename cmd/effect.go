@@ -3,6 +3,7 @@ package cmd
 import (
 	"image"
 
+	"github.com/anthonynsimon/bild/convolution"
 	"github.com/anthonynsimon/bild/effect"
 	"github.com/spf13/cobra"
 )
@@ -210,6 +211,48 @@ func emboss() *cobra.Command {
 	return cmd
 }
 
+func deconvolve() *cobra.Command {
+	var iterations int
+
+	var cmd = &cobra.Command{
+		Use:     "deconvolve",
+		Aliases: []string{"deconv"},
+		Short:   "deconvolves the image with a point spread function using the Richardson-Lucy algorithm",
+		Args:    cobra.ExactArgs(3),
+		Example: "deconvolve --iterations 20 input.jpg psf.png output.png",
+		Run: func(cmd *cobra.Command, args []string) {
+			fin := args[0]
+			fpsf := args[1]
+			fout := args[2]
+
+			// Apply2 takes care of resolving the destination encoder
+			apply2(fin, fpsf, fout, func(img image.Image, psf image.Image) (image.Image, error) {
+				return effect.RichardsonLucy(img, kernelFromImage(psf), iterations), nil
+			})
+		}}
+
+	cmd.Flags().IntVarP(&iterations, "iterations", "i", 10, "the number of Richardson-Lucy iterations")
+
+	return cmd
+}
+
+// kernelFromImage returns a convolution kernel built from the luminance
+// values of the supplied image, for use as a point spread function.
+func kernelFromImage(img image.Image) *convolution.Kernel {
+	bounds := img.Bounds()
+	w, h := bounds.Dx(), bounds.Dy()
+	k := convolution.NewKernel(w, h)
+
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			r, g, b, _ := img.At(bounds.Min.X+x, bounds.Min.Y+y).RGBA()
+			k.Matrix[y*w+x] = (0.3*float64(r) + 0.6*float64(g) + 0.1*float64(b)) / 0xFFFF
+		}
+	}
+
+	return k
+}
+
 func unsharpmask() *cobra.Command {
 	var radius float64
 	var amount float64
@@ -251,6 +294,7 @@ func createEffect() *cobra.Command {
 	cmd.AddCommand(dilate())
 	cmd.AddCommand(edgedetection())
 	cmd.AddCommand(emboss())
+	cmd.AddCommand(deconvolve())
 	cmd.AddCommand(unsharpmask())
 
 	return cmd

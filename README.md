@@ -211,6 +211,11 @@ The CLI selects the encoder from the output file extension (`.png`, `.jpg`/`.jpe
 ## Effect
     import "github.com/anthonynsimon/bild/effect"
 
+### Deconvolution (Richardson–Lucy)
+    kernel := convolution.NewKernel(3, 3)
+    // ... fill kernel with the point spread function ...
+    result := effect.RichardsonLucy(img, kernel, 20)
+
 ### Dilate
     result := effect.Dilate(img, 3)
 
